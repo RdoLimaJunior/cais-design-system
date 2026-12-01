@@ -123,6 +123,8 @@ export interface ProjectMonthsProps {
   selectedNumber?: number
   /** Quando informado, cada mês vira um botão e a seção passa a servir de seletor de mês (por exemplo, na Folha RH). */
   onSelect?: (monthNumber: number) => void
+  /** Mostra o título "Execução" e a contagem de meses fechados. Desligue quando o seletor já está dentro de outra barra. */
+  showLabel?: boolean
 }
 
 const MONTHS_GRID = 'flex flex-wrap gap-0.5'
@@ -143,13 +145,13 @@ const MONTH_DEFAULT_DETAIL: Record<ProjectMonthState, string> = {
 
 /** Execução em meses: um quadradinho por mês do projeto (M1, M2...), cheio quando o mês já teve fechamento. Com `onSelect`, é também
  * o seletor de mês: o escolhido ganha um contorno escuro, sem esconder o estado (fechado, atual ou aberto). */
-export function ProjectMonths({ months, loading = false, unavailable = false, selectedNumber, onSelect }: ProjectMonthsProps) {
+export function ProjectMonths({ months, loading = false, unavailable = false, selectedNumber, onSelect, showLabel = true }: ProjectMonthsProps) {
   const closedCount = months.filter((month) => month.state === 'closed').length
   const summary = loading ? '…' : unavailable ? 'indisponível' : `${closedCount} de ${months.length} meses fechados`
 
   return (
     <section data-slot="project-months">
-      <SectionLabel aside={summary}>Execução</SectionLabel>
+      {showLabel && <SectionLabel aside={summary}>Execução</SectionLabel>}
       {loading ? (
         <div className={onSelect ? MONTHS_SELECTOR_GRID : MONTHS_GRID} aria-hidden="true">
           {months.map((month) => (
