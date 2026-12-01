@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { IconArchive } from '@tabler/icons-react'
+import { IconArchive, IconTrash } from '@tabler/icons-react'
 import { formatCurrency, formatPercent } from '../../lib/finance'
 import { cn } from '../../lib/utils'
 import { Badge } from '../ui/badge'
@@ -407,6 +407,11 @@ export interface ProjectCardProps {
   /** Omitido quando o usuário não pode arquivar (ou o projeto já está arquivado): o botão some. */
   onArchive?: () => void
   archiving?: boolean
+  /** Cadastro guiado ainda não concluído: o cartão ganha o selo "Rascunho" no canto e o título leva a continuar o cadastro. */
+  draft?: boolean
+  /** Só vale com `draft`. Omitido quando o usuário não pode excluir o rascunho: o botão some. */
+  onDeleteDraft?: () => void
+  deletingDraft?: boolean
   /** Seções do card, na ordem em que devem aparecer: `ProjectMonths`, `ProjectValues` e `ProjectIncurredCosts`. */
   children?: ReactNode
   className?: string
@@ -446,11 +451,31 @@ function HeaderFact({
   )
 }
 
-function IconAction({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
+function IconAction({
+  label,
+  onClick,
+  disabled,
+  variant = 'ghost',
+  children,
+}: {
+  label: string
+  onClick: () => void
+  disabled?: boolean
+  variant?: 'ghost' | 'destructive'
+  children: ReactNode
+}) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={label} onClick={onClick} disabled={disabled}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={label}
+          onClick={onClick}
+          disabled={disabled}
+          // Perigo: ícone vermelho sem fundo; o fundo vermelho só aparece ao passar o mouse.
+          className={cn(variant === 'destructive' && 'text-destructive hover:bg-destructive/10 hover:text-destructive')}
+        >
           {children}
         </Button>
       </TooltipTrigger>
@@ -478,6 +503,9 @@ export function ProjectCard({
   onOpen,
   onArchive,
   archiving = false,
+  draft = false,
+  onDeleteDraft,
+  deletingDraft = false,
   children,
   className,
 }: ProjectCardProps) {
@@ -493,8 +521,14 @@ export function ProjectCard({
             {title}
           </button>
         </CardTitle>
-        <CardAction className="flex items-center">
-          {onArchive && !archived && (
+        <CardAction className="flex items-center gap-2">
+          {draft && !archived && <Badge variant="warning">Rascunho</Badge>}
+          {draft && !archived && onDeleteDraft && (
+            <IconAction label="Excluir rascunho" onClick={onDeleteDraft} disabled={deletingDraft} variant="destructive">
+              <IconTrash aria-hidden="true" />
+            </IconAction>
+          )}
+          {onArchive && !archived && !draft && (
             <IconAction label="Arquivar projeto" onClick={onArchive} disabled={archiving}>
               <IconArchive aria-hidden="true" />
             </IconAction>
@@ -505,7 +539,7 @@ export function ProjectCard({
             <ProjectStatusBadge status={status ?? 'Execução'} archived={archived} />
           </div>
         )}
-        <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+        <dl className="col-span-full mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
           <HeaderFact label="Instituto" value={institute} />
           <HeaderFact label="Gestor" value={manager || undefined} fallback="Sem gestor" />
           <HeaderFact label="Vigência" value={period} className="col-span-2" />

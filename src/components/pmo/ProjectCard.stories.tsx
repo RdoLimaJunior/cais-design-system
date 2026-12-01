@@ -67,6 +67,7 @@ const DESCRIPTION = [
   '| `critical` | Filete vermelho suave na esquerda do cartão, para destacar projetos críticos na lista |',
   '| Colaboradores | Com `onCollaboratorsClick`, o número vira um botão que leva à equipe do projeto |',
   '| Abrir e Arquivar | O título abre o projeto. O ícone de arquivar fica no canto, com tooltip; sem `onArchive`, ele some |',
+  '| `draft` | Cadastro ainda não concluído: selo "Rascunho" no canto, à esquerda do ícone de excluir rascunho (`onDeleteDraft`, com tooltip). O título continua abrindo o projeto (a tela leva ao cadastro). O arquivar não aparece em rascunho |',
   '| `status` | Opcional: o selo de situação só aparece quando passado (ou se o projeto está arquivado), porque as listas já separam execução e planejamento |',
   '| Rodapé | `updatedAt` mostra a data da última atualização; com `updatedBy`, acrescenta "por" e o nome |',
 ].join('\n')
@@ -271,6 +272,36 @@ export const Arquivado: Story = {
     const canvas = within(canvasElement)
     await expect(canvas.getByText('Arquivado')).toBeInTheDocument()
     await expect(canvas.queryByRole('button', { name: 'Arquivar projeto' })).not.toBeInTheDocument()
+  },
+}
+
+export const CadastroEmAndamento: Story = {
+  args: { draft: true, onDeleteDraft: fn(), onArchive: undefined },
+  render: (args) => (
+    <ProjectCard {...args}>
+      <Sections />
+    </ProjectCard>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByText('Rascunho')).toBeInTheDocument()
+    await expect(canvas.queryByRole('button', { name: 'Arquivar projeto' })).not.toBeInTheDocument()
+    await userEvent.click(canvas.getByRole('button', { name: 'Excluir rascunho' }))
+    await expect(args.onDeleteDraft).toHaveBeenCalled()
+  },
+}
+
+export const CadastroEmAndamentoSemPermissao: Story = {
+  args: { draft: true, onDeleteDraft: undefined, onArchive: undefined },
+  render: (args) => (
+    <ProjectCard {...args}>
+      <Sections />
+    </ProjectCard>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByText('Rascunho')).toBeInTheDocument()
+    await expect(canvas.queryByRole('button', { name: 'Excluir rascunho' })).not.toBeInTheDocument()
   },
 }
 
