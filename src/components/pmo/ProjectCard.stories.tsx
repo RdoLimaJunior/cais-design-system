@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
 import { expect, fn, userEvent, within } from 'storybook/test'
 import {
   ProjectCard,
@@ -160,6 +161,26 @@ export const Carregando: Story = {
     await expect(canvas.queryByText(/R\$/)).not.toBeInTheDocument()
     // O espaço cinza do valor é uma div: dentro de um <p> o HTML fica inválido.
     await expect(canvasElement.querySelectorAll('p div, p h1, p ul')).toHaveLength(0)
+  },
+}
+
+export const MesesComoSeletor: Story = {
+  render: (args) => {
+    const [selected, setSelected] = useState(3)
+    return (
+      <ProjectCard {...args}>
+        <ProjectMonths months={MONTHS} selectedNumber={selected} onSelect={setSelected} />
+        <p className="text-xs text-muted-foreground">Mês escolhido: M{selected}</p>
+      </ProjectCard>
+    )
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByRole('button', { name: /^M3,/ })).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(canvas.getByRole('button', { name: /^M8,/ }))
+    await expect(canvas.getByRole('button', { name: /^M8,/ })).toHaveAttribute('aria-pressed', 'true')
+    await expect(canvas.getByRole('button', { name: /^M3,/ })).toHaveAttribute('aria-pressed', 'false')
+    await expect(canvas.getByText('Mês escolhido: M8')).toBeInTheDocument()
   },
 }
 

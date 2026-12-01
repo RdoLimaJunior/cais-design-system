@@ -119,9 +119,15 @@ export interface ProjectMonthsProps {
   loading?: boolean
   /** A consulta falhou: mostra "indisponível" no lugar da contagem. */
   unavailable?: boolean
+  /** Número do mês escolhido (M1 = 1). Só tem efeito junto com `onSelect`. */
+  selectedNumber?: number
+  /** Quando informado, cada mês vira um botão e a seção passa a servir de seletor de mês (por exemplo, na Folha RH). */
+  onSelect?: (monthNumber: number) => void
 }
 
 const MONTHS_GRID = 'flex flex-wrap gap-0.5'
+// Como seletor, cada mês é um alvo de clique: maior e com mais respiro.
+const MONTHS_SELECTOR_GRID = 'flex flex-wrap gap-1'
 
 const MONTH_STYLES: Record<ProjectMonthState, string> = {
   closed: 'border-primary bg-primary text-primary-foreground',
@@ -135,8 +141,9 @@ const MONTH_DEFAULT_DETAIL: Record<ProjectMonthState, string> = {
   open: 'Não fechado',
 }
 
-/** Execução em meses: um quadradinho por mês do projeto (M1, M2...), cheio quando o mês já teve fechamento. */
-export function ProjectMonths({ months, loading = false, unavailable = false }: ProjectMonthsProps) {
+/** Execução em meses: um quadradinho por mês do projeto (M1, M2...), cheio quando o mês já teve fechamento. Com `onSelect`, é também
+ * o seletor de mês: o escolhido ganha um contorno escuro, sem esconder o estado (fechado, atual ou aberto). */
+export function ProjectMonths({ months, loading = false, unavailable = false, selectedNumber, onSelect }: ProjectMonthsProps) {
   const closedCount = months.filter((month) => month.state === 'closed').length
   const summary = loading ? '…' : unavailable ? 'indisponível' : `${closedCount} de ${months.length} meses fechados`
 
@@ -144,34 +151,62 @@ export function ProjectMonths({ months, loading = false, unavailable = false }: 
     <section data-slot="project-months">
       <SectionLabel aside={summary}>Execução</SectionLabel>
       {loading ? (
-        <div className={MONTHS_GRID} aria-hidden="true">
+        <div className={onSelect ? MONTHS_SELECTOR_GRID : MONTHS_GRID} aria-hidden="true">
           {months.map((month) => (
-            <Skeleton key={month.number} className="h-6 w-7 rounded" />
+            <Skeleton key={month.number} className={onSelect ? 'h-8 w-8 rounded' : 'h-6 w-7 rounded'} />
           ))}
         </div>
       ) : (
-        <ol className={MONTHS_GRID} aria-label={`Meses do projeto: ${closedCount} de ${months.length} fechados`}>
+        <ol className={onSelect ? MONTHS_SELECTOR_GRID : MONTHS_GRID} aria-label={`Meses do projeto: ${closedCount} de ${months.length} fechados`}>
           {months.map((month) => {
             const detail = month.detail ?? MONTH_DEFAULT_DETAIL[month.state]
+            const label = `M${month.number}, ${month.label}: ${detail}`
+            const cell = cn(
+              'flex items-center justify-center rounded border px-0.5 font-medium tabular-nums select-none',
+              onSelect ? 'h-8 min-w-8 text-sm' : 'h-6 min-w-7 text-xs',
+              MONTH_STYLES[month.state]
+            )
+            const tooltip = (
+              <TooltipContent side="top">
+                <p className="text-xs font-medium">
+                  M{month.number} · {month.label}
+                </p>
+                <p className="text-xs">{detail}</p>
+              </TooltipContent>
+            )
+            if (onSelect) {
+              const selected = month.number === selectedNumber
+              return (
+                <li key={month.number}>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label={label}
+                        aria-pressed={selected}
+                        onClick={() => onSelect(month.number)}
+                        className={cn(
+                          cell,
+                          'cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                          selected && 'ring-2 ring-foreground ring-offset-1 ring-offset-background'
+                        )}
+                      >
+                        M{month.number}
+                      </button>
+                    </TooltipTrigger>
+                    {tooltip}
+                  </Tooltip>
+                </li>
+              )
+            }
             return (
               <Tooltip key={month.number}>
                 <TooltipTrigger asChild>
-                  <li
-                    aria-label={`M${month.number}, ${month.label}: ${detail}`}
-                    className={cn(
-                      'flex h-6 min-w-7 cursor-default items-center justify-center rounded border px-0.5 text-xs font-medium tabular-nums select-none',
-                      MONTH_STYLES[month.state]
-                    )}
-                  >
+                  <li aria-label={label} className={cn(cell, 'cursor-default')}>
                     M{month.number}
                   </li>
                 </TooltipTrigger>
-                <TooltipContent side="top">
-                  <p className="text-xs font-medium">
-                    M{month.number} · {month.label}
-                  </p>
-                  <p className="text-xs">{detail}</p>
-                </TooltipContent>
+                {tooltip}
               </Tooltip>
             )
           })}
