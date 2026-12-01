@@ -467,7 +467,15 @@ function IconAction({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant={variant} size="icon-sm" aria-label={label} onClick={onClick} disabled={disabled}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={label}
+          onClick={onClick}
+          disabled={disabled}
+          // Perigo: ícone vermelho sem fundo; o fundo vermelho só aparece ao passar o mouse.
+          className={cn(variant === 'destructive' && 'text-destructive hover:bg-destructive/10 hover:text-destructive')}
+        >
           {children}
         </Button>
       </TooltipTrigger>
