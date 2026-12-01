@@ -68,7 +68,7 @@ export function Pagination({ currentPage: requestedPage, totalPages, ariaLabel, 
               type="button"
               aria-current={page === currentPage ? 'page' : undefined}
               onClick={() => onPageChange(page)}
-              className={cn('size-8 rounded-lg', page === currentPage && 'border border-zinc-200 bg-zinc-50')}
+              className={cn('size-7 rounded-lg', page === currentPage && 'border border-zinc-200 bg-zinc-50')}
             >
               {page}
             </button>
