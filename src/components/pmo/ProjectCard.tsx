@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { IconArchive } from '@tabler/icons-react'
+import { IconArchive, IconTrash } from '@tabler/icons-react'
 import { formatCurrency, formatPercent } from '../../lib/finance'
 import { cn } from '../../lib/utils'
 import { Badge } from '../ui/badge'
@@ -407,6 +407,11 @@ export interface ProjectCardProps {
   /** Omitido quando o usuário não pode arquivar (ou o projeto já está arquivado): o botão some. */
   onArchive?: () => void
   archiving?: boolean
+  /** Cadastro guiado ainda não concluído: o cartão ganha o selo "Cadastro em andamento" no canto e o título leva a continuar o cadastro. */
+  draft?: boolean
+  /** Só vale com `draft`. Omitido quando o usuário não pode excluir o rascunho: o botão some. */
+  onDeleteDraft?: () => void
+  deletingDraft?: boolean
   /** Seções do card, na ordem em que devem aparecer: `ProjectMonths`, `ProjectValues` e `ProjectIncurredCosts`. */
   children?: ReactNode
   className?: string
@@ -478,6 +483,9 @@ export function ProjectCard({
   onOpen,
   onArchive,
   archiving = false,
+  draft = false,
+  onDeleteDraft,
+  deletingDraft = false,
   children,
   className,
 }: ProjectCardProps) {
@@ -493,8 +501,14 @@ export function ProjectCard({
             {title}
           </button>
         </CardTitle>
-        <CardAction className="flex items-center">
-          {onArchive && !archived && (
+        <CardAction className="flex items-center gap-2">
+          {draft && !archived && <Badge variant="warning">Cadastro em andamento</Badge>}
+          {draft && !archived && onDeleteDraft && (
+            <IconAction label="Excluir rascunho" onClick={onDeleteDraft} disabled={deletingDraft}>
+              <IconTrash aria-hidden="true" />
+            </IconAction>
+          )}
+          {onArchive && !archived && !draft && (
             <IconAction label="Arquivar projeto" onClick={onArchive} disabled={archiving}>
               <IconArchive aria-hidden="true" />
             </IconAction>
