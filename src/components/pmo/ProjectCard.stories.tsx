@@ -184,6 +184,29 @@ export const MesesComoSeletor: Story = {
   },
 }
 
+function CartaoComMesesSemTitulo(args: React.ComponentProps<typeof ProjectCard>) {
+  const [selected, setSelected] = useState(2)
+  return (
+    <ProjectCard {...args}>
+      <ProjectMonths months={MONTHS} selectedNumber={selected} onSelect={setSelected} showLabel={false} />
+    </ProjectCard>
+  )
+}
+
+export const MesesSemTitulo: Story = {
+  render: (args) => <CartaoComMesesSemTitulo {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    // Sem o título "Execução" e sem a contagem de meses fechados: só os botões dos meses (para usar dentro de outra barra).
+    const meses = canvasElement.querySelector<HTMLElement>('[data-slot="project-months"]')!
+    await expect(within(meses).queryByText('Execução')).not.toBeInTheDocument()
+    await expect(within(meses).queryByText(/meses fechados/)).not.toBeInTheDocument()
+    await expect(canvas.getByRole('button', { name: /^M2,/ })).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(canvas.getByRole('button', { name: /^M5,/ }))
+    await expect(canvas.getByRole('button', { name: /^M5,/ })).toHaveAttribute('aria-pressed', 'true')
+  },
+}
+
 export const ValoresIndisponiveis: Story = {
   render: (args) => (
     <ProjectCard {...args}>
