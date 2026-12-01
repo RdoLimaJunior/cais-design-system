@@ -451,11 +451,23 @@ function HeaderFact({
   )
 }
 
-function IconAction({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
+function IconAction({
+  label,
+  onClick,
+  disabled,
+  variant = 'ghost',
+  children,
+}: {
+  label: string
+  onClick: () => void
+  disabled?: boolean
+  variant?: 'ghost' | 'destructive'
+  children: ReactNode
+}) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={label} onClick={onClick} disabled={disabled}>
+        <Button variant={variant} size="icon-sm" aria-label={label} onClick={onClick} disabled={disabled}>
           {children}
         </Button>
       </TooltipTrigger>
@@ -504,7 +516,7 @@ export function ProjectCard({
         <CardAction className="flex items-center gap-2">
           {draft && !archived && <Badge variant="warning">Cadastro em andamento</Badge>}
           {draft && !archived && onDeleteDraft && (
-            <IconAction label="Excluir rascunho" onClick={onDeleteDraft} disabled={deletingDraft}>
+            <IconAction label="Excluir rascunho" onClick={onDeleteDraft} disabled={deletingDraft} variant="destructive">
               <IconTrash aria-hidden="true" />
             </IconAction>
           )}
@@ -519,7 +531,7 @@ export function ProjectCard({
             <ProjectStatusBadge status={status ?? 'Execução'} archived={archived} />
           </div>
         )}
-        <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+        <dl className="col-span-full mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
           <HeaderFact label="Instituto" value={institute} />
           <HeaderFact label="Gestor" value={manager || undefined} fallback="Sem gestor" />
           <HeaderFact label="Vigência" value={period} className="col-span-2" />
