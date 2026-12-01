@@ -407,7 +407,7 @@ export interface ProjectCardProps {
   /** Omitido quando o usuário não pode arquivar (ou o projeto já está arquivado): o botão some. */
   onArchive?: () => void
   archiving?: boolean
-  /** Cadastro guiado ainda não concluído: o cartão ganha o selo "Cadastro em andamento" no canto e o título leva a continuar o cadastro. */
+  /** Cadastro guiado ainda não concluído: o cartão ganha o selo "Rascunho" no canto e o título leva a continuar o cadastro. */
   draft?: boolean
   /** Só vale com `draft`. Omitido quando o usuário não pode excluir o rascunho: o botão some. */
   onDeleteDraft?: () => void
@@ -522,7 +522,7 @@ export function ProjectCard({
           </button>
         </CardTitle>
         <CardAction className="flex items-center gap-2">
-          {draft && !archived && <Badge variant="warning">Cadastro em andamento</Badge>}
+          {draft && !archived && <Badge variant="warning">Rascunho</Badge>}
           {draft && !archived && onDeleteDraft && (
             <IconAction label="Excluir rascunho" onClick={onDeleteDraft} disabled={deletingDraft} variant="destructive">
               <IconTrash aria-hidden="true" />
