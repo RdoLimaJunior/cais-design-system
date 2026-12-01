@@ -50,7 +50,9 @@ export interface ProjectValuesProps {
   projectedFinalBalance: ProjectMoney
   contractedContribution: ProjectMoney
   /** Taxa do instituto já repassada. */
-  instituteFee: ProjectMoney
+  instituteFee?: ProjectMoney
+  /** Mostra a linha "Taxa Instituto (Repasse)". Desligue nas listas que não carregam esse número. */
+  showInstituteFee?: boolean
 }
 
 function MoneyRow({ label, value, hint }: { label: string; value: ProjectMoney; hint?: string }) {
@@ -69,7 +71,7 @@ function MoneyRow({ label, value, hint }: { label: string; value: ProjectMoney; 
 /**
  * Dinheiro do projeto: primeiro o saldo que decide (como o projeto termina), em destaque; abaixo, os valores que o explicam.
  */
-export function ProjectValues({ projectedFinalBalance, contractedContribution, instituteFee }: ProjectValuesProps) {
+export function ProjectValues({ projectedFinalBalance, contractedContribution, instituteFee, showInstituteFee = true }: ProjectValuesProps) {
   const outcome = outcomeOf(projectedFinalBalance)
   const outcomeText = outcome ? OUTCOME_TEXT[outcome] : undefined
   const description = describeOutcome(projectedFinalBalance, contractedContribution)
@@ -92,7 +94,7 @@ export function ProjectValues({ projectedFinalBalance, contractedContribution, i
       </div>
       <dl className="mt-4 space-y-2 rounded-md bg-muted/40 p-3 text-sm">
         <MoneyRow label="Aporte Contratado" value={contractedContribution} />
-        <MoneyRow label="Taxa Instituto (Repasse)" value={instituteFee} />
+        {showInstituteFee && <MoneyRow label="Taxa Instituto (Repasse)" value={instituteFee} />}
       </dl>
     </section>
   )

@@ -207,6 +207,23 @@ export const MesesSemTitulo: Story = {
   },
 }
 
+export const SemRepasse: Story = {
+  render: (args) => (
+    <ProjectCard {...args}>
+      <ProjectMonths months={MONTHS} />
+      <ProjectValues projectedFinalBalance={-101_562.94} contractedContribution={439_326.58} showInstituteFee={false} />
+      <ProjectIncurredCosts percent={19.6} amount={19_600} limitAmount={20_000} />
+    </ProjectCard>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    // Sem a taxa do instituto: a linha do repasse some, o resto dos valores continua.
+    await expect(canvas.queryByText('Taxa Instituto (Repasse)')).not.toBeInTheDocument()
+    await expect(canvas.getByText('Aporte Contratado')).toBeInTheDocument()
+    await expect(canvas.getByText('Saldo Final Projetado')).toBeInTheDocument()
+  },
+}
+
 export const ValoresIndisponiveis: Story = {
   render: (args) => (
     <ProjectCard {...args}>
