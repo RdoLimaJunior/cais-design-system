@@ -123,6 +123,10 @@ export interface ProjectMonthsProps {
   selectedNumber?: number
   /** Quando informado, cada mês vira um botão e a seção passa a servir de seletor de mês (por exemplo, na Folha RH). */
   onSelect?: (monthNumber: number) => void
+  /** Seleção de vários meses: os escolhidos ficam cheios e `onSelect` serve para marcar e desmarcar cada um. */
+  selectedNumbers?: number[]
+  /** Meses que não podem ser escolhidos (por exemplo, os fechados na hora de lançar um gasto). */
+  disabledNumbers?: number[]
   /** Mostra o título "Execução" e a contagem de meses fechados. Desligue quando o seletor já está dentro de outra barra. */
   showLabel?: boolean
 }
@@ -145,7 +149,7 @@ const MONTH_DEFAULT_DETAIL: Record<ProjectMonthState, string> = {
 
 /** Execução em meses: um quadradinho por mês do projeto (M1, M2...), cheio quando o mês já teve fechamento. Com `onSelect`, é também
  * o seletor de mês: o escolhido ganha um contorno escuro, sem esconder o estado (fechado, atual ou aberto). */
-export function ProjectMonths({ months, loading = false, unavailable = false, selectedNumber, onSelect, showLabel = true }: ProjectMonthsProps) {
+export function ProjectMonths({ months, loading = false, unavailable = false, selectedNumber, selectedNumbers, disabledNumbers = [], onSelect, showLabel = true }: ProjectMonthsProps) {
   const closedCount = months.filter((month) => month.state === 'closed').length
   const summary = loading ? '…' : unavailable ? 'indisponível' : `${closedCount} de ${months.length} meses fechados`
 
@@ -177,7 +181,9 @@ export function ProjectMonths({ months, loading = false, unavailable = false, se
               </TooltipContent>
             )
             if (onSelect) {
-              const selected = month.number === selectedNumber
+              const isMultiple = selectedNumbers !== undefined
+              const selected = isMultiple ? selectedNumbers.includes(month.number) : month.number === selectedNumber
+              const disabled = disabledNumbers.includes(month.number)
               return (
                 <li key={month.number}>
                   <Tooltip>
@@ -186,11 +192,14 @@ export function ProjectMonths({ months, loading = false, unavailable = false, se
                         type="button"
                         aria-label={label}
                         aria-pressed={selected}
-                        onClick={() => onSelect(month.number)}
+                        aria-disabled={disabled || undefined}
+                        onClick={() => !disabled && onSelect(month.number)}
                         className={cn(
                           cell,
                           'cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                          selected && 'ring-2 ring-foreground ring-offset-1 ring-offset-background'
+                          isMultiple && selected && 'border-primary bg-primary text-primary-foreground',
+                          !isMultiple && selected && 'ring-2 ring-foreground ring-offset-1 ring-offset-background',
+                          disabled && 'cursor-not-allowed opacity-40'
                         )}
                       >
                         M{month.number}
