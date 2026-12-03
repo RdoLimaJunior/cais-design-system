@@ -185,6 +185,35 @@ export const MesesComoSeletor: Story = {
   },
 }
 
+function CartaoComVariosMeses(args: React.ComponentProps<typeof ProjectCard>) {
+  const [selected, setSelected] = useState<number[]>([])
+  const toggle = (month: number) =>
+    setSelected((current) => (current.includes(month) ? current.filter((n) => n !== month) : [...current, month]))
+  return (
+    <ProjectCard {...args}>
+      <ProjectMonths months={MONTHS} selectedNumbers={selected} disabledNumbers={[1]} onSelect={toggle} showLabel={false} />
+    </ProjectCard>
+  )
+}
+
+export const VariosMeses: Story = {
+  render: (args) => <CartaoComVariosMeses {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const month = (n: number) => canvas.getByRole('button', { name: new RegExp(`^M${n},`) })
+    await userEvent.click(month(3))
+    await userEvent.click(month(5))
+    await expect(month(3)).toHaveAttribute('aria-pressed', 'true')
+    await expect(month(5)).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(month(3))
+    await expect(month(3)).toHaveAttribute('aria-pressed', 'false')
+    // O mês desabilitado não entra na seleção.
+    await userEvent.click(month(1))
+    await expect(month(1)).toHaveAttribute('aria-pressed', 'false')
+    await expect(month(1)).toHaveAttribute('aria-disabled', 'true')
+  },
+}
+
 function CartaoComMesesSemTitulo(args: React.ComponentProps<typeof ProjectCard>) {
   const [selected, setSelected] = useState(2)
   return (
