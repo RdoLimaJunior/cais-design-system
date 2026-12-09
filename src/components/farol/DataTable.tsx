@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { IconSelector } from '@tabler/icons-react'
+import { IconArrowDown, IconArrowsSort, IconArrowUp } from '@tabler/icons-react'
 import { cn } from '../../lib/utils'
 
 export type SortDirection = 'ascending' | 'descending'
@@ -36,11 +36,29 @@ export interface DataTableProps<Row> {
   minWidthClassName?: string
 }
 
-function SortableHeader({ label, isActive, onClick }: { label: ReactNode; isActive: boolean; onClick: () => void }) {
+function describeSortAction(label: ReactNode, direction: SortDirection | undefined): string | undefined {
+  if (typeof label !== 'string') return undefined
+  if (!direction) return `Ordenar por ${label}`
+  return `${label}: ordem ${direction === 'ascending' ? 'crescente' : 'decrescente'}. Clique para inverter`
+}
+
+function SortIcon({ direction }: { direction: SortDirection | undefined }) {
+  const className = 'size-3.5 shrink-0'
+  if (direction === 'ascending') return <IconArrowUp className={className} aria-hidden="true" />
+  if (direction === 'descending') return <IconArrowDown className={className} aria-hidden="true" />
+  return <IconArrowsSort className={cn(className, 'opacity-60 group-hover/sort:opacity-100')} aria-hidden="true" />
+}
+
+function SortableHeader({ label, direction, onClick }: { label: ReactNode; direction: SortDirection | undefined; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex items-center gap-2">
-      {label}
-      <IconSelector className={cn('size-3', isActive ? 'opacity-100' : 'opacity-60')} aria-hidden="true" />
+    <button
+      type="button"
+      title={describeSortAction(label, direction)}
+      onClick={onClick}
+      className="group/sort inline-flex max-w-full min-w-0 items-center gap-1.5 text-left"
+    >
+      <span className="truncate">{label}</span>
+      <SortIcon direction={direction} />
     </button>
   )
 }
@@ -95,7 +113,7 @@ export function DataTable<Row>({
                 {column.isSortable && sort ? (
                   <SortableHeader
                     label={column.header}
-                    isActive={sort.columnId === column.id}
+                    direction={sort.columnId === column.id ? sort.direction : undefined}
                     onClick={() => sort.onSortChange(column.id)}
                   />
                 ) : (

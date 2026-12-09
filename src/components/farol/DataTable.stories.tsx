@@ -70,7 +70,7 @@ const meta = {
           '',
           '| Quando | Então |',
           '| --- | --- |',
-          '| Clica no cabeçalho de uma coluna ordenável | A lista ordena (ascendente, depois descendente) e o cabeçalho recebe `aria-sort` |',
+          '| Clica no cabeçalho de uma coluna ordenável | A lista ordena (ascendente, depois descendente), a seta mostra o sentido, a dica diz o que o próximo clique faz e o cabeçalho recebe `aria-sort` |',
           '| Marca a caixa de uma linha selecionável | A linha entra em `selectedKeys`; ações em lote ficam habilitadas |',
           '| Marca a caixa do cabeçalho | Seleciona (ou limpa) **só as linhas selecionáveis** |',
           '| A linha não é selecionável (ex.: documento pendente) | A caixa fica desabilitada |',
@@ -104,8 +104,13 @@ export const OrdenaPeloCabecalho: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const header = (await canvas.findByRole('button', { name: 'Documento' })).closest('th') as HTMLElement
+    const button = canvas.getByRole('button', { name: 'Documento' })
     await expect(header).toHaveAttribute('aria-sort', 'ascending')
-    await userEvent.click(canvas.getByRole('button', { name: 'Documento' }))
+    await expect(button).toHaveAttribute('title', 'Documento: ordem crescente. Clique para inverter')
+    await expect(button.querySelector('.tabler-icon-arrow-up')).not.toBeNull()
+    await userEvent.click(button)
     await expect(header).toHaveAttribute('aria-sort', 'descending')
+    await expect(button).toHaveAttribute('title', 'Documento: ordem decrescente. Clique para inverter')
+    await expect(button.querySelector('.tabler-icon-arrow-down')).not.toBeNull()
   },
 }
